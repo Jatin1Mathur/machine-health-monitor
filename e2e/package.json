@@ -1,0 +1,16 @@
+{
+  "name": "machine-health-monitor-e2e",
+  "version": "1.0.0",
+  "description": "Playwright end-to-end tests",
+  "scripts": {
+    "test": "playwright test",
+    "report": "playwright show-report"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@playwright/test": "1.66",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2"
+  },
+  "private": true
+}
