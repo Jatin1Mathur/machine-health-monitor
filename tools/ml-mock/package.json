@@ -1,0 +1,9 @@
+{
+  "name": "ml-mock",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Mock of the hydraulic condition FastAPI service for local development and CI",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "license": "MIT"
+}
