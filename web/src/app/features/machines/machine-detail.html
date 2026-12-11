@@ -1,0 +1,112 @@
+<section class="page">
+  @if (failed()) {
+    <div class="center-state" role="alert">
+      <span class="material-symbols-outlined big">cloud_off</span>
+      <p>Could not load this machine.</p>
+      <button mat-stroked-button (click)="refresh()">Try again</button>
+    </div>
+  } @else if (loaded(); as d) {
+    <header class="page-header">
+      <div>
+        <a mat-button routerLink="/machines" class="back"><span class="material-symbols-outlined">arrow_back</span> Overview</a>
+        <h1>{{ d.machine.name }} <app-status-chip [status]="status()" /></h1>
+        <p>{{ d.machine.line }} · {{ d.machine.location }} · last cycle {{ d.cycles[0]?.recordedAt | relativeTime }}</p>
+      </div>
+      <button mat-stroked-button (click)="refresh()"><span class="material-symbols-outlined">refresh</span> Refresh</button>
+    </header>
+
+    <!-- Component health from the newest prediction -->
+    <div class="components">
+      @for (c of components; track c) {
+        @let cond = conditionOf(c);
+        <mat-card appearance="outlined" class="component" [class]="'component ' + (cond?.status ?? 'unknown')" data-testid="component-card">
+          <div class="component-head">
+            <span class="material-symbols-outlined icon">{{ info[c].icon }}</span>
+            <span class="name">{{ info[c].label }}</span>
+            <app-status-chip [status]="cond?.status ?? 'unknown'" />
+          </div>
+          @if (cond) {
+            <p class="description">{{ cond.description }}</p>
+            <div class="confidence" [matTooltip]="'Model confidence'">
+              <mat-progress-bar mode="determinate" [value]="cond.confidence * 100" />
+              <span>{{ cond.confidence | percent }}</span>
+            </div>
+          } @else {
+            <p class="description muted">No prediction yet</p>
+          }
+        </mat-card>
+      }
+    </div>
+
+    <div class="two-col">
+      <mat-card appearance="outlined" class="chart-card">
+        <mat-card-header><mat-card-title>Sensor trend</mat-card-title></mat-card-header>
+        <mat-card-content>
+          <app-sensor-chart [cycles]="d.cycles" [sensors]="sensors()" [initialSensor]="focusSensor()" />
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card appearance="outlined" class="alerts-card">
+        <mat-card-header>
+          <mat-card-title>Open alerts ({{ d.alerts.length }})</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          @for (a of d.alerts; track a.id) {
+            <div class="alert-row" [class]="'alert-row ' + a.severity" data-testid="alert-row">
+              <div>
+                <strong>{{ a.message }}</strong>
+                <div class="muted small">Cycle #{{ a.cycleNo }} · {{ a.createdAt | relativeTime }}</div>
+              </div>
+              <button mat-stroked-button (click)="acknowledge(a)" [attr.aria-label]="'Acknowledge ' + a.message">Acknowledge</button>
+            </div>
+          } @empty {
+            <p class="muted">No open alerts.</p>
+          }
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <mat-card appearance="outlined">
+      <mat-card-header><mat-card-title>Recent cycles</mat-card-title></mat-card-header>
+      <mat-card-content>
+        <div class="table-wrap">
+          <table mat-table [dataSource]="table" matSort matSortActive="recordedAt" matSortDirection="desc" aria-label="Recent cycles">
+            <ng-container matColumnDef="cycleNo">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Cycle</th>
+              <td mat-cell *matCellDef="let c">#{{ c.cycleNo }}</td>
+            </ng-container>
+            <ng-container matColumnDef="recordedAt">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Recorded</th>
+              <td mat-cell *matCellDef="let c">{{ c.recordedAt | date: 'dd.MM.yyyy HH:mm' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="overall">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
+              <td mat-cell *matCellDef="let c"><app-status-chip [status]="c.prediction?.overallStatus ?? 'unknown'" /></td>
+            </ng-container>
+            @for (comp of components; track comp) {
+              <ng-container [matColumnDef]="comp">
+                <th mat-header-cell *matHeaderCellDef>{{ info[comp].label }}</th>
+                <td mat-cell *matCellDef="let c">
+                  @if (c.prediction?.components[comp]; as cond) {
+                    <span class="cell-status" [class]="'cell-status ' + cond.status">{{ cond.description }}</span>
+                  } @else { – }
+                </td>
+              </ng-container>
+            }
+            <ng-container matColumnDef="latency">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Model</th>
+              <td mat-cell *matCellDef="let c">
+                @if (c.prediction?.modelLatencyMs; as ms) { {{ ms | number: '1.0-0' }} ms } @else { – }
+              </td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="columns"></tr>
+            <tr mat-row *matRowDef="let row; columns: columns" data-testid="cycle-row"></tr>
+          </table>
+        </div>
+        <mat-paginator [pageSize]="10" [pageSizeOptions]="[10, 25, 60]" aria-label="Cycle pages" />
+      </mat-card-content>
+    </mat-card>
+  } @else {
+    <mat-progress-bar mode="indeterminate" aria-label="Loading machine" />
+  }
+</section>

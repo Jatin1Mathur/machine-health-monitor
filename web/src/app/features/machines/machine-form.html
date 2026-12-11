@@ -1,0 +1,64 @@
+<section class="page narrow">
+  <header class="page-header">
+    <div>
+      <h1>Add machine</h1>
+      <p>Register a rig so its load cycles can be recorded and monitored.</p>
+    </div>
+  </header>
+
+  <mat-card appearance="outlined">
+    <mat-card-content>
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <mat-form-field appearance="outline">
+          <mat-label>Machine name</mat-label>
+          <input matInput formControlName="name" autocomplete="off" placeholder="e.g. Hydraulic Rig E" />
+          @if (form.controls.name.hasError('required')) {
+            <mat-error>Name is required</mat-error>
+          } @else if (form.controls.name.hasError('minlength')) {
+            <mat-error>At least 3 characters</mat-error>
+          } @else if (form.controls.name.hasError('maxlength')) {
+            <mat-error>At most 60 characters</mat-error>
+          } @else if (form.controls.name.hasError('duplicate')) {
+            <mat-error>A machine with this name already exists</mat-error>
+          } @else if (form.controls.name.hasError('server')) {
+            <mat-error>{{ form.controls.name.getError('server') }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Production line</mat-label>
+          <input matInput formControlName="line" autocomplete="off" placeholder="e.g. Line 3" />
+          @if (form.controls.line.hasError('required')) {
+            <mat-error>Production line is required</mat-error>
+          } @else if (form.controls.line.hasError('maxlength')) {
+            <mat-error>At most 40 characters</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Location</mat-label>
+          <input matInput formControlName="location" autocomplete="off" placeholder="e.g. Hall 5 - Bay 2" />
+          @if (form.controls.location.hasError('required')) {
+            <mat-error>Location is required</mat-error>
+          } @else if (form.controls.location.hasError('maxlength')) {
+            <mat-error>At most 60 characters</mat-error>
+          }
+        </mat-form-field>
+
+        @if (formError(); as message) {
+          <p class="form-error" role="alert">{{ message }}</p>
+        }
+
+        <div class="actions">
+          <a mat-button routerLink="/machines">Cancel</a>
+          <button mat-flat-button type="submit" [disabled]="saving()">
+            @if (saving()) {
+              <mat-spinner diameter="18" />
+            }
+            Save machine
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</section>

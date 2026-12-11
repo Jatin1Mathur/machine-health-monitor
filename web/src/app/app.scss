@@ -1,0 +1,32 @@
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  gap: 12px;
+  background: var(--mat-sys-surface);
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--mat-sys-primary);
+  text-decoration: none;
+  font: var(--mat-sys-title-large);
+  margin-right: 12px;
+}
+nav .active { background: var(--mat-sys-secondary-container); }
+.spacer { flex: 1; }
+.health {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: var(--mat-sys-label-large);
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--status-unknown); }
+  &.ok .dot { background: var(--status-ok); }
+  &.degraded .dot { background: #e8a317; }
+  &.down .dot { background: var(--status-critical); }
+}
+@media (max-width: 600px) {
+  .brand span:last-child, .health-text { display: none; }
+}

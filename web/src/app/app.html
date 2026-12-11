@@ -1,0 +1,19 @@
+<mat-toolbar class="toolbar">
+  <a routerLink="/machines" class="brand">
+    <span class="material-symbols-outlined">monitor_heart</span>
+    <span>Machine Health Monitor</span>
+  </a>
+  <nav aria-label="Main">
+    <a mat-button routerLink="/machines" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Overview</a>
+    <a mat-button routerLink="/alerts" routerLinkActive="active">Alerts</a>
+  </nav>
+  <span class="spacer"></span>
+  <span class="health" [class]="'health ' + (health()?.status ?? 'checking')" [matTooltip]="healthText()" data-testid="health">
+    <span class="dot"></span>
+    <span class="health-text">{{ health()?.status === 'ok' ? 'Online' : health()?.status === 'degraded' ? 'Degraded' : health() ? 'Offline' : '…' }}</span>
+  </span>
+</mat-toolbar>
+
+<main>
+  <router-outlet />
+</main>

@@ -1,0 +1,75 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h1>Shop-floor overview</h1>
+      <p>Condition of every hydraulic rig, updated every 30 seconds.</p>
+    </div>
+    <a mat-flat-button routerLink="/machines/new">
+      <span class="material-symbols-outlined">add</span> Add machine
+    </a>
+  </header>
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Loading machines" />
+  }
+
+  @if (error(); as message) {
+    <div class="center-state" role="alert">
+      <span class="material-symbols-outlined big">cloud_off</span>
+      <p>{{ message }}</p>
+    </div>
+  } @else if (!loading()) {
+    <div class="kpis" data-testid="kpis">
+      <div class="kpi"><span class="value">{{ summary().total }}</span><span class="label">Machines</span></div>
+      <div class="kpi ok"><span class="value">{{ summary().ok }}</span><span class="label">OK</span></div>
+      <div class="kpi warning"><span class="value">{{ summary().warning }}</span><span class="label">Warning</span></div>
+      <div class="kpi critical"><span class="value">{{ summary().critical }}</span><span class="label">Critical</span></div>
+      <a class="kpi link" routerLink="/alerts">
+        <span class="value">{{ summary().openAlerts }}</span><span class="label">Open alerts</span>
+      </a>
+    </div>
+
+    @if (lines().length > 1) {
+      <mat-button-toggle-group
+        class="filter"
+        aria-label="Filter by production line"
+        [value]="lineFilter()"
+        (change)="lineFilter.set($event.value)"
+      >
+        <mat-button-toggle value="all">All lines</mat-button-toggle>
+        @for (line of lines(); track line) {
+          <mat-button-toggle [value]="line">{{ line }}</mat-button-toggle>
+        }
+      </mat-button-toggle-group>
+    }
+
+    <div class="grid">
+      @for (m of visible(); track m.id) {
+        <a class="card-link" [routerLink]="['/machines', m.id]" [attr.aria-label]="'Open ' + m.name">
+          <mat-card appearance="outlined" class="machine-card" [class]="'machine-card ' + m.status" data-testid="machine-card">
+            <mat-card-header>
+              <mat-card-title>{{ m.name }}</mat-card-title>
+              <mat-card-subtitle>{{ m.line }} · {{ m.location }}</mat-card-subtitle>
+            </mat-card-header>
+            <mat-card-content>
+              <app-status-chip [status]="m.status" />
+              <dl>
+                <div><dt>Last cycle</dt><dd>{{ m.lastCycleAt | relativeTime }}</dd></div>
+                <div><dt>Cycles</dt><dd>{{ m.cycleCount }}</dd></div>
+                <div>
+                  <dt>Open alerts</dt>
+                  <dd [class.has-alerts]="m.openAlerts > 0">{{ m.openAlerts }}</dd>
+                </div>
+              </dl>
+            </mat-card-content>
+          </mat-card>
+        </a>
+      } @empty {
+        <div class="center-state">
+          <span class="material-symbols-outlined big">precision_manufacturing</span>
+          <p>No machines yet. Add the first one to start monitoring.</p>
+        </div>
+      }
+    </div>
+  }
+</section>

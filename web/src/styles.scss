@@ -1,0 +1,78 @@
+// Fonts and icons are bundled with the app (see "styles" in angular.json), not
+// loaded from the Google Fonts CDN: no third-party requests from the browser,
+// which keeps the app GDPR-friendly and lets it run on a shop-floor network
+// without internet access.
+@use '@angular/material' as mat;
+
+html {
+  height: 100%;
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$azure-palette,
+        tertiary: mat.$blue-palette,
+      ),
+      typography: Roboto,
+      density: 0,
+    )
+  );
+}
+
+body {
+  color-scheme: light;
+  background-color: var(--mat-sys-surface-container-low);
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-medium);
+  margin: 0;
+  height: 100%;
+}
+
+// Status colours used across the app (chips, cards, table cells).
+:root {
+  --status-ok: #1e7d32;
+  --status-ok-bg: #e6f4ea;
+  --status-warning: #a15c00;
+  --status-warning-bg: #fff4e0;
+  --status-critical: #b3261e;
+  --status-critical-bg: #fce8e6;
+  --status-unknown: #5f6368;
+  --status-unknown-bg: #eceff1;
+}
+
+.page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+
+  h1 {
+    font: var(--mat-sys-headline-small);
+    margin: 0;
+  }
+  p {
+    margin: 4px 0 0;
+    color: var(--mat-sys-on-surface-variant);
+  }
+}
+
+.muted {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.center-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 48px 16px;
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant);
+}

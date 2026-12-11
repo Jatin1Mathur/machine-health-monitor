@@ -1,0 +1,5 @@
+.narrow { max-width: 560px; }
+form { display: flex; flex-direction: column; gap: 4px; padding-top: 8px; }
+.actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+.actions mat-spinner { display: inline-block; margin-right: 8px; }
+.form-error { color: var(--status-critical); margin: 0 0 8px; }
