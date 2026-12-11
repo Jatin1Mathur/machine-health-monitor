@@ -1,0 +1,73 @@
+# Full stack for local development and demos:
+#   docker compose up --build            -> http://localhost:8080
+#   docker compose --profile demo up seed  -> loads 4 demo rigs
+#
+# "ml" is a mock of the FastAPI condition model so the stack runs without the
+# dataset. For the real model, add docker-compose.real-ml.yml (see README).
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: mhm
+      POSTGRES_PASSWORD: mhm
+      POSTGRES_DB: mhm
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mhm -d mhm"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  ml:
+    build: ./tools/ml-mock
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8000/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  api:
+    build:
+      context: ./api
+      target: runtime
+    environment:
+      DATABASE_URL: postgres://mhm:mhm@db:5432/mhm
+      ML_SERVICE_URL: http://ml:8000
+      ML_TIMEOUT_MS: "5000"
+      CORS_ORIGIN: http://localhost:8080
+      LOG_LEVEL: info
+    depends_on:
+      db:
+        condition: service_healthy
+      ml:
+        condition: service_started
+    ports:
+      - "3000:3000" # direct API access, Swagger UI at http://localhost:3000/api/docs
+
+  web:
+    build: ./web
+    environment:
+      API_UPSTREAM: http://api:3000
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+
+  # One-off job: loads demo data through the REST API.
+  seed:
+    profiles: ["demo"]
+    build:
+      context: ./api
+      target: dev
+    command: ["npm", "run", "seed"]
+    environment:
+      API_URL: http://api:3000/api
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  db-data:

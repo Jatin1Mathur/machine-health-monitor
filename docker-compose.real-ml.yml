@@ -1,0 +1,16 @@
+# Use the real ML model instead of the mock:
+#
+#   1. git clone https://github.com/Jatin1Mathur/hydraulic-condition-analysis ../hydraulic-condition-analysis
+#   2. train it there (see its README) so models/condition_models.joblib exists
+#   3. docker compose -f docker-compose.yml -f docker-compose.real-ml.yml up --build
+#   4. import real cycles: see "Real data" in the README
+
+services:
+  ml:
+    build:
+      context: ${HYDRAULIC_REPO_PATH:-../hydraulic-condition-analysis}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
